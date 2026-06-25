@@ -31,11 +31,6 @@ The application is structured into three main components:
 ## ✨ Features
 
 - **Dynamic Seeding**: Automatically seeds 5 internal agent accounts in Supabase:
-  - **Rohan Verma** (`rohan.verma@acme.com`)
-  - **Kavya Iyer** (`kavya.iyer@acme.com`)
-  - **Dev Malhotra** (`dev.malhotra@acme.com`)
-  - **Aditi Sharma** (`aditi.sharma@acme.com`)
-  - **Rahul Sen** (`rahul.sen@acme.com`)
 - **Manual Ticket Claiming**: When a user raises a ticket, it starts as `Unassigned`. Any agent can click **"Assign to me"** to claim it.
 - **Granular Security**: Once a ticket is assigned, editing controls are locked. Only the assigned agent or an admin can update the status or resolve it. Other agents see a clean alert detailing who has the ticket.
 - **Dynamic Workload Insights**: Calculates and displays active and closed ticket workload metrics dynamically based on live database queries.

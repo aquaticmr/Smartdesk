@@ -1,0 +1,27 @@
+services:
+  # 1. Python FastAPI AI Service
+  - type: web
+    name: smartdesk-ai
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    rootDir: ai
+    disk:
+      name: ai-embeddings-db
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: DB_PATH
+        value: /app/data/embeddings.db
+      - key: PYTHON_VERSION
+        value: 3.10.0
+
+  # 2. Spring Boot Java Backend
+  - type: web
+    name: smartdesk-backend
+    env: docker
+    dockerfilePath: Dockerfile
+    rootDir: Backend
+    envVars:
+      - key: APP_AI_SERVICE_URL
+        value: http://smartdesk-ai:10000

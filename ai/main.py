@@ -11,7 +11,8 @@ load_dotenv()
 
 app = FastAPI(title="SmartDesk AI Service", version="1.0.0")
 
-DB_PATH = os.path.join(os.path.dirname(__file__), "embeddings.db")
+DB_PATH = os.getenv("DB_PATH", os.path.join(os.path.dirname(__file__), "embeddings.db"))
+
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)

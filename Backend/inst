@@ -1,0 +1,61 @@
+This is a "Big Picture" breakdown of your **SmartDesk AI** system. Since you want this to be **backend-heavy**, we have moved 80% of the complexity into the Java server, leaving the React frontend as a clean, fast interface.
+
+---
+
+### 1. The Frontend (The "Window")
+**Tech Stack:** React (TypeScript), Tailwind CSS, Recharts.
+**Role:** To capture data and display real-time status.
+
+*   **Authentication UX:** Handles the redirect from Google OAuth2 and stores the JWT token securely in `localStorage` or a Secure Cookie.
+*   **Dynamic Ticket Entry:** A simple form where users type their issues. It also includes the **Browser Web Speech API** to convert voice-to-text before sending the description to the backend.
+*   **Real-time Dashboard:** Uses **WebSockets (STOMP/SockJS)** to listen for updates. When an agent changes a ticket status in the backend, the frontend updates the UI instantly without a page refresh.
+*   **Analytics Visualization:** Uses **Recharts** to transform raw JSON data from the backend into the "Ticket Volume Heatmap."
+*   **State Management:** Uses **React Query** to cache ticket data, ensuring the app feels "instant" when switching between the "All Tickets" and "My Tickets" views.
+
+---
+
+### 2. The Backend (The "Heavy Lifter")
+**Tech Stack:** Java 21, Spring Boot 3.x, Spring Security, PostgreSQL (Supabase).
+**Role:** Orchestration, Security, and Automated Business Logic.
+
+*   **Security & RBAC (Role-Based Access Control):** It doesn't just check if you are logged in; it checks *who* you are. An `EMPLOYEE` cannot see other people's tickets; an `AGENT` can see all; an `ADMIN` can access the heatmap.
+*   **Event-Driven Architecture:** When a ticket is saved, the backend doesn't stop there. It publishes a `TicketCreatedEvent`.
+    *   *Background Thread 1:* Generates an **Audit Log**.
+    *   *Background Thread 2:* Sends a notification to **Slack/Email**.
+*   **The SLA Engine (Scheduled Tasks):** The backend runs a "Cron Job" every 15 minutes. It scans the database for high-priority tickets that haven't been touched. If it finds one, it **auto-escalates** the priority to "CRITICAL" and emails the manager.
+*   **Data Persistence:** It manages two types of data in the same PostgreSQL DB:
+    1.  **Scalar Data:** Names, dates, status strings.
+    2.  **Vector Data:** Floating-point numbers (embeddings) that represent the "meaning" of a ticket for the AI.
+
+---
+
+### 3. The AI Layer (The "Intelligence")
+**Tech Stack:** OpenAI API (or Ollama), pgvector.
+**Role:** Triage, Duplicate Detection, and Insights.
+
+*   **Semantic Duplicate Detection (The pgvector move):**
+    *   When a new ticket comes in, the AI converts the title into a **Vector Embedding** (a string of 1536 numbers).
+    *   The backend performs a **Cosine Similarity Search** in PostgreSQL: *"Find me any existing tickets that are 90% similar in meaning to this new one."*
+    *   If found, it flags the ticket as a "Potential Duplicate" before the agent even sees it.
+*   **Automated Triage (Sentiment & Priority):**
+    *   The AI reads the description. If it detects frustration (e.g., *"I can't log in and I have a deadline in 1 hour!"*), it assigns a high **Sentiment Urgency Score**.
+    *   It automatically sets the **Priority** (Low/Medium/High) based on the context, so agents don't have to manually categorize 100s of tickets.
+*   **Weekly Insight Generation:**
+    *   Every Monday, the backend gathers all ticket descriptions from the previous week and sends them to the LLM.
+    *   The AI returns a summary: *"Most common issue this week: VPN Connectivity (45% of tickets)."*
+
+---
+
+### The Workflow in Action:
+1.  **User (Frontend):** Types "My printer is smoking!" and hits Submit.
+2.  **Backend (Controller):** Receives the request, verifies the JWT.
+3.  **Backend (Service):** Calls **AI** to get a vector embedding and urgency score.
+4.  **AI:** Says "This is CRITICAL urgency."
+5.  **Backend (Repo):** Checks for duplicates using **pgvector**. Finds none.
+6.  **Backend (DB):** Saves the ticket to **Supabase**.
+7.  **Backend (Events):** Fires an **Audit Event** (Saved to logs) and an **Email Event** (Notifies IT).
+8.  **User (Frontend):** Instantly sees a "Success" message with a "Critical" badge assigned by the AI.
+
+**This is what makes it "Backend-Heavy." The frontend just sends a string and receives a response; the backend performs a complex dance of AI calls, vector searches, and background events.**
+
+Does this clear up how the responsibilities are split? Ready to move into the **`TicketService`** (the heart of this logic)?

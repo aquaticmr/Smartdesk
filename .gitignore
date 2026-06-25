@@ -1,0 +1,31 @@
+# IDE configs
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python / AI service
+ai/venv/
+ai/__pycache__/
+ai/embeddings.db
+ai/.env
+*.pyc
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+
+# Java / Backend
+Backend/target/
+Backend/.mvn/wrapper/maven-wrapper.jar
+Backend/build/

@@ -1,0 +1,54 @@
+spring:
+  profiles:
+    active: supabase
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: supabase
+  datasource:
+    url: jdbc:postgresql://aws-1-ap-southeast-2.pooler.supabase.com:6543/postgres?sslmode=require&prepareThreshold=0
+    username: postgres.wnktnsppuftsgdmlnlie
+    password: Mohitrudrakar@123
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_ID:dummy-id}
+            client-secret: ${GOOGLE_SECRET:dummy-secret}
+            scope:
+              - email
+              - profile
+app:
+  ai-service-url: http://localhost:8000
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:h2:mem:smartdesk;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;INIT=CREATE DOMAIN IF NOT EXISTS vector AS REAL ARRAY
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_ID:dummy-id}
+            client-secret: ${GOOGLE_SECRET:dummy-secret}
+            scope:
+              - email
+              - profile
+app:
+  ai-service-url: http://localhost:8000

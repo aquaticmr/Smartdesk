@@ -99,9 +99,3 @@ The application is structured into three main components:
 
 ---
 
-## 🔑 Default Credentials for Testing
-
-You can log in as any of the seeded agents using local credentials:
-
-- **Email**: `rohan.verma@acme.com` (or `kavya.iyer@acme.com`, `dev.malhotra@acme.com`, etc.)
-- **Password**: `password123`

@@ -57,9 +57,15 @@ def generate_deterministic_embedding(text: str) -> list[float]:
     vector = [0.0] * 1536
     if not text:
         return vector
-    for i in range(1536):
-        val = sum(ord(c) * (i + 1) for c in text)
-        vector[i] = math.sin(val)
+    import re
+    words = re.findall(r'\w+', text.lower())
+    if not words:
+        return vector
+    for word in words:
+        h = 0
+        for char in word:
+            h = (h * 31 + ord(char)) % 1536
+        vector[h] += 1.0
     # L2 normalization
     magnitude = math.sqrt(sum(v*v for v in vector))
     if magnitude > 0:
@@ -85,6 +91,22 @@ async def get_embedding_internal(text: str) -> list[float]:
                 if len(emb) == 1536:
                     return emb
         except Exception:
+            pass
+
+    gemini_key = os.getenv("GEMINI_API_KEY")
+    if gemini_key:
+        try:
+            import google.generativeai as genai
+            genai.configure(api_key=gemini_key)
+            res = genai.embed_content(
+                model="models/text-embedding-004",
+                content=text
+            )
+            emb = res["embedding"]
+            if isinstance(emb, list) and len(emb) > 0:
+                return emb
+        except Exception as e:
+            print(f"Error calling Gemini Embedding API: {e}")
             pass
 
     # Deterministic fallback
